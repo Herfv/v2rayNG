@@ -382,13 +382,11 @@ class MainViewModel(
             MainAction.RefreshGroups -> setupGroupTab(forceRefresh = true)
             MainAction.TestAllServers -> testAllRealPing(true)
             MainAction.TestRealAllServers -> testAllRealPing()
-            MainAction.CancelTesting -> cancelAllPing()
             MainAction.RemoveAllServers -> removeAllServerAsync()
             MainAction.RemoveDuplicateServers -> removeDuplicateServerAsync()
             MainAction.RemoveInvalidServers -> removeInvalidServerAsync()
             MainAction.SortByTestResults -> sortByTestResultsAsync()
-            MainAction.UpdateSubscriptions -> updateSubscriptions()
-            is MainAction.UpdateGroupSubscription -> updateSubscriptions(action.groupId)
+            MainAction.UpdateSubscriptions -> updateSubscriptionsOnly(uiState.value.selectedGroupId.ifEmpty { null })
             MainAction.ExportAll -> exportAllAsync()
             is MainAction.SelectGroup -> subscriptionIdChanged(action.groupId)
             is MainAction.SelectServer -> updateSelectedGuid(action.guid)
@@ -664,13 +662,14 @@ class MainViewModel(
         }
     }
 
-
-
-    private fun updateSubscriptions(subId: String = uiState.value.selectedGroupId) {
-        SubscriptionUpdateViewModel(app).updateSubscriptions(
+    fun updateSubscriptionsOnly(subId: String? = null) {
+        SubscriptionUpdateViewModel(app).updateSubscriptionsOnly(
             subId = subId,
             onLoadingStateChanged = { loading -> setLoading(loading) },
-            onUpdated = { setupGroupTab(forceRefresh = true) }
+            onUpdated = {
+                onAction(MainAction.RefreshGroups)
+                refreshSelectedGuid()
+            }
         )
     }
 
@@ -1154,7 +1153,6 @@ class MainViewModel(
         subscriptionId: String,
         updateUI: Boolean
     ): Pair<Int, Int> = AngConfigManager.importBatchConfig(server, subscriptionId, updateUI)
-
 
 
     private fun shareNonCustomConfigsToClipboard(guids: List<String>): Int =
