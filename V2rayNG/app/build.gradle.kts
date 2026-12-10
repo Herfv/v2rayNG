@@ -115,7 +115,8 @@ android {
             "az",
             "bn",
             "bqi-rIR",
-            "pt-rBR"
+            "pt-rBR",
+            "ps"
         )
     }
 
